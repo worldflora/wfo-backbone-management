@@ -12,7 +12,7 @@ This application acts as the backend for the Rhakhis taxonomic editor. It provid
 ```
 cd rhakhis/ui/wfo
 rm -rf build/
-npm update
+npm runupdate
 npm build
 ```
 

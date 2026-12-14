@@ -1,5 +1,5 @@
 /*
-mysql -u root promethius < ../data/2026_06_placements_fix.sql
+mysql -u root promethius < ../sql/2026_06_placements_fix.sql
 */
 delete FROM `previous_placements` where `classification` = '2026-06' and id > 1;
 INSERT INTO `previous_placements` (`name_id`,`classification`,`role`,`placed_in_wfo`) VALUES (1705395,'2026-06','synonym','wfo-7000000094');

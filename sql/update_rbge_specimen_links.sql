@@ -1,0 +1,1 @@
+update `references` set thumbnail_uri = replace(thumbnail_uri, '219', '100') where thumbnail_uri like 'https://iiif.rbge.org.uk/herb/iiif/E%' and id > 0;

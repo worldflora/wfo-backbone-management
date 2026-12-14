@@ -628,8 +628,37 @@ class Name extends WfoDbObject{
     private function generateWfoId(){
 
         global $mysqli;
+        global $ranks_table;
 
-        $mysqli->query("UPDATE wfo_mint SET next_id = (@new_id := next_id) + 1 WHERE `rank` = '{$this->rank}';");
+        // we only have certain ranks in the wfo_mint table but we may be given more ranks
+        $standard_ranks = array("class", "family", "form", "genus", "kingdom", "order", "phylum", "section", "series", "species", "subclass", "subfamily", "subform", "subgenus", "suborder", "subsection", "subseries", "subspecies", "subtribe", "subvariety", "tribe", "variety");
+
+        if(in_array($this->rank, $standard_ranks)){
+            // we have a know rank so we can use that
+            $rank = $this->rank;
+        }else{
+            // we can't use the supplied rank and must assign one of the available one
+
+            $my_level = array_search($this->rank, array_keys($ranks_table));
+            $family_level = array_search('family', array_keys($ranks_table));
+            $genus_level = array_search('genus', array_keys($ranks_table));
+            $species_level = array_search('species', array_keys($ranks_table));
+
+            // above the genus level we always use 
+            if($my_level < $family_level){
+                $rank = 'order'; // everything above family is an order
+            }elseif($my_level < $genus_level){
+                $rank = 'family'; // everything above genus is a family
+            }elseif ($my_level < $species_level) {
+                $rank = 'genus'; // everything above species is a genus
+            }else{
+                $rank = 'subspecies'; // things below species are subspecies
+            }
+
+        }
+
+
+        $mysqli->query("UPDATE wfo_mint SET next_id = (@new_id := next_id) + 1 WHERE `rank` = '{$rank}';");
         $response = $mysqli->query("select @new_id as wfo_id");
         $row = $response->fetch_assoc();
         return 'wfo-' . $row['wfo_id'];
