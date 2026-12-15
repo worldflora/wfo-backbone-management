@@ -207,6 +207,10 @@ while(true){
         $name_row["authorship"] = $name->getAuthorsString();
         $name_row["rank"] = $name->getRank();
 
+        // unranked should be blank field 
+        // https://github.com/worldflora/wfo-backbone-ui/issues/178
+        if($name_row["rank"] == 'unranked') $name_row["rank"] = null;
+
         $this_level = array_search($name->getRank(), array_keys($ranks_table));
 
         if($this_level > $genus_level){
